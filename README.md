@@ -1,31 +1,134 @@
-<h1 align="center">Hi 👋, I'm Abdallah Abdurazak</h1>
-<h3 align="center">A passionate frontend developer and ui/ux designer</h3>
+<!-- HEADER SECTION -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0e75b6&height=150&section=header&text=Abdallah%20Abdurazak&fontSize=50&fontAlignY=35&animation=twinkling&fontColor=ffffff" width="100%" />
+  
+  <h3>Frontend Developer | UI/UX Designer | Full-Stack Engineer in Progress</h3>
+  
+  <p>
+    <a href="https://github.com/ryo-ma/github-profile-trophy">
+      <img src="https://github-profile-trophy.vercel.app/?username=abd453&theme=algolia&margin-w=10&margin-h=10&no-bg=true&column=6" alt="Trophies" />
+    </a>
+  </p>
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=abd453&label=Profile%20views&color=0e75b6&style=flat" alt="abd453" /> </p>
+  <p>
+    <img src="https://komarev.com/ghpvc/?username=abd453&label=Profile%20Views&color=0e75b6&style=for-the-badge" alt="Profile Views" />
+  </p>
 
-<p align="left"> <a href="https://github.com/ryo-ma/github-profile-trophy"><img src="https://github-profile-trophy.vercel.app/?username=abd453" alt="abd453" /></a> </p>
+  <!-- PROFESSIONAL CONTACT & PROFILES -->
+  <p>
+    <a href="mailto:AbdallahAb4595@gmail.com" target="_blank">
+      <img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+    </a>
+    <a href="https://www.linkedin.com/in/abdallah-abdurazak-728aa7278/" target="_blank">
+      <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+    </a>
+    <a href="https://leetcode.com/u/abdallah_1423/" target="_blank">
+      <img src="https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=LeetCode&logoColor=black" alt="LeetCode" />
+    </a>
+    <a href="https://codeforces.com/profile/abdallahabdurazak" target="_blank">
+      <img src="https://img.shields.io/badge/Codeforces-1F8ACB?style=for-the-badge&logo=Codeforces&logoColor=white" alt="Codeforces" />
+    </a>
+    <a href="https://www.hackerrank.com/profile/abdallahab4595" target="_blank">
+      <img src="https://img.shields.io/badge/Hackerrank-2EC866?style=for-the-badge&logo=HackerRank&logoColor=white" alt="HackerRank" />
+    </a>
+  </p>
+</div>
 
-<p align="left"> <a href="https://twitter.com/" target="blank"><img src="https://img.shields.io/twitter/follow/?logo=twitter&style=for-the-badge" alt="" /></a> </p>
+<br />
 
-- 🔭 I’m currently working on **Personal Projects**
+<!-- ABOUT & SKILLS TABLE -->
+<table width="100%" border="0" cellpadding="10" cellspacing="0">
+  <tr>
+    <td width="55%" valign="top">
+      <h2>👨‍💻 Executive Summary</h2>
+      <p>
+        I am a results-driven developer focused on bridging high-quality UI/UX design with scalable software engineering.
+        With a strong foundation in Data Structures & Algorithms, I build performant, maintainable, and user-centric applications.
+      </p>
+      <ul>
+        <li>💻 <strong>Frontend Architecture:</strong> Designing scalable interfaces using React, Next.js, Redux, and Tailwind CSS.</li>
+        <li>🚀 <strong>Full-Stack Development:</strong> Building end-to-end systems with Node.js, TypeORM, and PostgreSQL.</li>
+        <li>🧠 <strong>Problem Solving:</strong> Active competitive programmer on LeetCode and Codeforces.</li>
+        <li>🎯 <strong>Current Focus:</strong> Advanced system design, performance optimization, and real-world product development.</li>
+      </ul>
+    </td>
+    <td width="45%" valign="top">
+      <h2>🛠️ Technical Arsenal</h2>
+      <b>Frontend & Design</b><br />
+      <img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,redux,tailwind,sass,html,css,figma&perline=5" alt="Frontend" /><br /><br />
+      <b>Backend & Database</b><br />
+      <img src="https://skillicons.dev/icons?i=nodejs,express,postgresql,mysql&perline=5" alt="Backend" /><br /><br />
+      <b>Core Languages & Tools</b><br />
+      <img src="https://skillicons.dev/icons?i=cpp,c,java,python,git,github,vscode&perline=5" alt="Tools" />
+    </td>
+  </tr>
+</table>
 
-- 🌱 I’m currently learning **Node.js, TypeORM, PostgreSQL and Redux**
+<br />
 
-- 📫 How to reach me **AbdallahAb4595@gmail.com**
+<!-- FEATURED PROJECT TABLE -->
+<table width="100%" border="0" cellpadding="10" cellspacing="0">
+  <tr>
+    <td width="100%" valign="top">
+      <h2>🔭 Featured Architecture: TriLink</h2>
+      <p>
+        <em>
+          An AI-powered learning ecosystem that connects students, teachers, and parents,
+          enabling intelligent collaboration, personalized education, and data-driven decision making.
+        </em>
+      </p>
+      <table width="100%">
+        <tr>
+          <td width="65%" valign="top">
+            <h3>💡 Core Capabilities</h3>
+            <ul>
+              <li>🤖 <strong>AI-Driven Personalization:</strong> Generates adaptive learning paths and recommendations based on performance analytics.</li>
+              <li>📊 <strong>Analytics Dashboard:</strong> Real-time visualization of student progress and performance trends.</li>
+              <li>👨‍🏫 <strong>Role-Based Portals:</strong> Dedicated dashboards for teachers, students, and parents with tailored functionalities.</li>
+              <li>🔔 <strong>Smart Notification System:</strong> Automated alerts for assignments, deadlines, and academic events.</li>
+              <li>📈 <strong>Scalable Architecture:</strong> Designed with modular frontend and backend layers to support growth and extensibility.</li>
+            </ul>
+          </td>
+          <td width="35%" valign="top">
+            <h3>⚙️ Tech Stack</h3>
+            <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" /><br/>
+            <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" /><br/>
+            <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" /><br/>
+            <img src="https://img.shields.io/badge/Redux-593D88?style=for-the-badge&logo=redux&logoColor=white" /><br/>
+            <img src="https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white" /><br/>
+            <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" /><br/>
+            <img src="https://img.shields.io/badge/TypeORM-FE0803?style=for-the-badge" /><br/>
+            <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" />
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://linkedin.com/in/https://www.linkedin.com/in/abdallah-ahttps://www.linkedin.com/in/abdallah-abdurazak-728aa7278/bdurazak-728aa7278/" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="https://www.linkedin.com/in/abdallah-ahttps://www.linkedin.com/in/abdallah-abdurazak-728aa7278/bdurazak-728aa7278/" height="30" width="40" /></a>
-<a href="https://www.hackerrank.com/https://www.hackerrank.com/profile/abdallahab4595" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/hackerrank.svg" alt="https://www.hackerrank.com/profile/abdallahab4595" height="30" width="40" /></a>
-<a href="https://codeforces.com/profile/https://codeforces.com/profile/abdallahabdurazak" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="https://codeforces.com/profile/abdallahabdurazak" height="30" width="40" /></a>
-<a href="https://www.leetcode.com/https://leetcode.com/u/abdallah_1423/" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="https://leetcode.com/u/abdallah_1423/" height="30" width="40" /></a>
-</p>
+<br />
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://getbootstrap.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/bootstrap/bootstrap-plain-wordmark.svg" alt="bootstrap" width="40" height="40"/> </a> <a href="https://www.cprogramming.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/c/c-original.svg" alt="c" width="40" height="40"/> </a> <a href="https://www.w3schools.com/cpp/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/cplusplus/cplusplus-original.svg" alt="cplusplus" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.figma.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" alt="figma" width="40" height="40"/> </a> <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" alt="git" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://www.java.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg" alt="java" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://www.postgresql.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="40" height="40"/> </a> <a href="https://www.python.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/> </a> <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original-wordmark.svg" alt="react" width="40" height="40"/> </a> <a href="https://redux.js.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/redux/redux-original.svg" alt="redux" width="40" height="40"/> </a> <a href="https://sass-lang.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/sass/sass-original.svg" alt="sass" width="40" height="40"/> </a> <a href="https://tailwindcss.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/tailwindcss/tailwindcss-icon.svg" alt="tailwind" width="40" height="40"/> </a> <a href="https://www.typescriptlang.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/typescript/typescript-original.svg" alt="typescript" width="40" height="40"/> </a> </p>
+<!-- GITHUB STATS DASHBOARD TABLE -->
+<h2>📊 GitHub Analytics Dashboard</h2>
+<table width="100%" border="0" cellpadding="5" cellspacing="0">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="https://github-readme-stats.vercel.app/api?username=abd453&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=0e75b6" alt="GitHub Stats" width="100%" />
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="https://github-readme-stats.vercel.app/api/top-langs?username=abd453&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=0e75b6" alt="Top Languages" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top">
+      <br />
+      <img src="https://github-readme-streak-stats.herokuapp.com/?user=abd453&theme=tokyonight&hide_border=true&background=0D1117&ring=0e75b6&fire=0e75b6&currStreakLabel=0e75b6" alt="GitHub Streak" width="80%" />
+    </td>
+  </tr>
+</table>
 
-<p><img align="left" src="https://github-readme-stats.vercel.app/api/top-langs?username=abd453&show_icons=true&locale=en&layout=compact" alt="abd453" /></p>
+<br />
 
-<p>&nbsp;<img align="center" src="https://github-readme-stats.vercel.app/api?username=abd453&show_icons=true&locale=en" alt="abd453" /></p>
-
-<p><img align="center" src="https://github-readme-streak-stats.herokuapp.com/?user=abd453&" alt="abd453" /></p>
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0e75b6&height=100&section=footer" width="100%" />
+</div>
