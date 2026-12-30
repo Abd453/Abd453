@@ -77,8 +77,8 @@ def stats_card(theme, user):
     cal = user["contributionsCollection"]["contributionCalendar"]
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     items = [
-        (cal["totalContributions"], "Contributions"),
-        (f"{longest_streak(days)} days", "Longest streak"),
+        (cal["totalContributions"], "Contributions, past year"),
+        (f"{longest_streak(days)} days", "Longest streak, past year"),
         (user["repositories"]["totalCount"], "Public repositories"),
         (user["pullRequests"]["totalCount"], "Pull requests"),
     ]
@@ -90,7 +90,7 @@ def stats_card(theme, user):
             f'<text x="{x}" y="{y}" font-size="28" font-weight="700" fill="{t["text"]}">{value}</text>'
             f'<text x="{x}" y="{y + 22}" font-size="14" fill="{t["muted"]}">{label}</text>'
         )
-    return card(theme, "GitHub activity, past year", body)
+    return card(theme, "GitHub activity", body)
 
 
 def languages_card(theme, langs):
