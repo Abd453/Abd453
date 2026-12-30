@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="44" viewBox="0 0 156 44" role="img" aria-label="Email me">
+<style>.s{animation:s 7s ease-in-out 0.54s infinite}@keyframes s{0%,70%{transform:translateX(-70px)}88%,100%{transform:translateX(230px)}}@media (prefers-reduced-motion:reduce){.s{animation:none;opacity:0}}</style>
+<defs><clipPath id="c"><rect x="1" y="1" width="154" height="42" rx="10"/></clipPath><linearGradient id="g"><stop stop-color="#0E75B6" stop-opacity="0"/><stop offset=".5" stop-color="#0E75B6" stop-opacity=".14"/><stop offset="1" stop-color="#0E75B6" stop-opacity="0"/></linearGradient></defs>
+<rect x="1" y="1" width="154" height="42" rx="10" fill="#F5F9FC" stroke="#B4CADB" stroke-width="1.5"/>
+<g clip-path="url(#c)"><g transform="skewX(-18)"><rect class="s" x="0" y="0" width="60" height="44" fill="url(#g)" transform="translate(-70 0)"/></g></g>
+<svg x="31.4" y="12" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="#0E75B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M2 7L12 14L22 7"/></svg>
+<text x="59.4" y="27.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F2233">Email me</text>
+</svg>

@@ -25,7 +25,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Publish to the cards branch
         run: |
-          git fetch -q origin cards && git archive FETCH_HEAD | tar -x -C out --skip-old-files
           cd out
           git init -q -b cards
           git config user.name "github-actions[bot]"
