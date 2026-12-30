@@ -222,9 +222,11 @@ def main():
     scores = fetch_scores(user, langs)
     print(scores)
     trophies = pick_trophies(scores)
+    # two panels side by side, so each row reads in rank order across both
+    left, right = trophies[0:2] + trophies[4:6], trophies[2:4] + trophies[6:8]
     for theme in THEMES:
-        (out / f"trophies-1-{theme}.svg").write_text(trophy_panel(theme, trophies[:4]))
-        (out / f"trophies-2-{theme}.svg").write_text(trophy_panel(theme, trophies[4:]))
+        (out / f"trophies-1-{theme}.svg").write_text(trophy_panel(theme, left))
+        (out / f"trophies-2-{theme}.svg").write_text(trophy_panel(theme, right))
         (out / f"stats-{theme}.svg").write_text(stats_card(theme, user))
         (out / f"languages-{theme}.svg").write_text(languages_card(theme, langs))
     print("Updated", dt.date.today())
