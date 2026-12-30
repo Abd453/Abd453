@@ -12,7 +12,7 @@
 I'm a full stack developer with a frontend and UI/UX focus. I design interfaces in Figma, build them in React and Next.js, and write the APIs and data layer behind them.
 
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-desktop-light.svg" alt="What I am working on now, what I am exploring, and my recent public repos"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/now-desktop-light.svg" alt="What I am doing now: building a service management system at NM Group, making a mobile app for technicians, and learning AI engineering and software architecture. How I work: design, build, connect, ship"></picture>
 </p>
 
 ## Awards and education
@@ -51,8 +51,18 @@ I'm a full stack developer with a frontend and UI/UX focus. I design interfaces 
   <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-light.svg" alt="GitHub trophies, updated daily" title="Updated daily from my GitHub activity"></picture>
 </p>
 
+## Commits and streaks
+
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-light.svg" alt="GitHub activity and most used languages, updated daily"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-light.svg" alt="Total contributions, current streak and longest streak, updated daily" title="Updated daily from my GitHub activity"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-light.svg" alt="Contributions per month over the past 12 months, updated daily"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-light.svg" alt="Commits by year and most used languages, updated daily"></picture>
 </p>
 
 ## Get in touch

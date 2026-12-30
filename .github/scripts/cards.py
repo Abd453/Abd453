@@ -405,7 +405,8 @@ def now_card(theme, now, small):
     )
     label = "What I'm doing now: " + ". ".join(lines) + ". How I work: " + ", ".join(f"{n} ({d})" for n, d, _ in steps)
     w = 320 if small else 824
-    body = f"<style>{css}</style>" + box(theme, 0, 0, w, h) + body + head
+    inside = f'<clipPath id="in"><rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="11"/></clipPath>'
+    body = f'<style>{css}</style>{inside}{box(theme, 0, 0, w, h)}<g clip-path="url(#in)">{body}</g>{head}'
     return phone(h, label, body) if small else svg(w, h, label, body)
 
 
