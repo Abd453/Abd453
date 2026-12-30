@@ -25,47 +25,32 @@ I currently work at **NM Group (National Marketers)**, where I built a service m
 
 ## Selected work
 
-### [TriLink](https://tri-link-web-bia3.vercel.app)
+<p align="center">
+  <a href="https://tri-link-web-bia3.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work/trilink-dark.svg"><img src="./assets/work/trilink-light.svg" width="268" alt="TriLink, AI learning platform. Finds what a student is missing and builds a personal learning path. Led a team of 4 developers. AI search with the Gemini API. Works offline on slow networks. Built with Next.js, NestJS, Flutter" title="Open TriLink"></picture></a>
+  <a href="https://bravoethiopia.et"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work/bravo-dark.svg"><img src="./assets/work/bravo-light.svg" width="268" alt="Bravo Ethiopia, Company website. Website for an electromechanical contractor in Addis Ababa. Designed in Figma from client requirements. Responsive and live in production. Built with Next.js, TypeScript, Tailwind" title="Open Bravo Ethiopia"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work/git-tracker-dark.svg"><img src="./assets/work/git-tracker-light.svg" width="268" alt="Git Tracker, Developer dashboard. Tracks commits, branches and pull requests across repositories. Charts of commit trends and contribution history. Built collaboratively. Built with Next.js, TypeScript, Tailwind" title="Git Tracker"></picture>
+</p>
 
-A learning platform for students, teachers and parents. It finds gaps in what a student knows and builds a personal learning path around them.
-
-- Led a team of 4 developers, from Figma prototypes to live deployment
-- Used the Gemini API and pgvector embeddings for semantic search and knowledge-gap analysis
-- Built offline-first storage with SQLite and IndexedDB for low-bandwidth regions
-
-`Next.js` `TypeScript` `NestJS` `PostgreSQL` `pgvector` `Gemini API` `Flutter`
-
-### [Bravo Trading and Engineering PLC](https://bravoethiopia.et)
-
-The company website of an electromechanical contractor in Addis Ababa. I took it from client requirements to Figma prototypes to production.
-
-`Next.js` `React` `TypeScript` `Tailwind CSS`
-
-### Git Tracker
-
-A dashboard for following repositories, commits, branches and pull requests across a team. Built collaboratively, it uses the GitHub API to chart commit trends and contribution history.
-
-`Next.js` `TypeScript` `Tailwind CSS` `GitHub API`
-
-[See more projects on my portfolio →](https://abdallahabdurazak.pro.et/#projects)
+<p align="center">
+  <a href="https://abdallahabdurazak.pro.et/#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/projects-dark.svg"><img src="./assets/buttons/projects-light.svg" width="156" alt="See all projects" title="See all projects on my portfolio"></picture></a>
+</p>
 
 ## Experience
 
-| Role | Where | What I worked on |
-| :--- | :--- | :--- |
-| **Full Stack Developer**<br>2026 – Present | NM Group (National Marketers) | Work orders, job cards, quotations and reports; REST API and Flutter technician app; SAP data sync |
-| **Freelance Frontend Developer & UI Designer**<br>Feb – Apr 2026 | Selected clients | Corporate websites and e-commerce storefronts, from prototype to launch |
-| **Software Developer Intern**<br>Jul – Aug 2024 | IE-Network Solutions | SmartRecruit, a recruitment platform with role-based dashboards for HR, team leads and managers |
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/experience/nm-group-dark.svg"><img src="./assets/experience/nm-group-light.svg" width="268" alt="Full Stack Developer, NM Group (National Marketers), 2026 – Present. Service system for work orders, job cards and reports. REST API and Flutter app for technicians. SAP sync, inventory and SMS alerts"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/experience/freelance-dark.svg"><img src="./assets/experience/freelance-light.svg" width="268" alt="Freelance Frontend &amp; UI, Selected clients, Feb – Apr 2026. Bravo company website, from Figma to launch. Online stores for watch, florist and home decor brands. Usability testing with clients"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/experience/ie-network-dark.svg"><img src="./assets/experience/ie-network-light.svg" width="268" alt="Software Developer Intern, IE-Network Solutions, Jul – Aug 2024. SmartRecruit, a recruitment platform. Dashboards for HR, team leads and managers. Login and access control in Node.js"></picture>
+</p>
 
 ## Languages and tools
 
-| Area | Tools |
-| :--- | :--- |
-| **Languages** | <img src="./assets/icons/typescript.svg" width="44" alt="TypeScript" title="TypeScript"> <img src="./assets/icons/javascript.svg" width="44" alt="JavaScript" title="JavaScript"> <img src="./assets/icons/python.svg" width="44" alt="Python" title="Python"> <img src="./assets/icons/php.svg" width="44" alt="PHP" title="PHP"> <img src="./assets/icons/dart.svg" width="44" alt="Dart" title="Dart"> <img src="./assets/icons/cplusplus.svg" width="44" alt="C++" title="C++"> <img src="./assets/icons/java.svg" width="44" alt="Java" title="Java"><br><sub>TypeScript, JavaScript, Python, PHP, Dart, C++, Java</sub> |
-| **Frontend and design** | <img src="./assets/icons/react.svg" width="44" alt="React" title="React"> <img src="./assets/icons/nextjs.svg" width="44" alt="Next.js" title="Next.js"> <img src="./assets/icons/tailwindcss.svg" width="44" alt="Tailwind CSS" title="Tailwind CSS"> <img src="./assets/icons/html5.svg" width="44" alt="HTML5" title="HTML5"> <img src="./assets/icons/css3.svg" width="44" alt="CSS3" title="CSS3"> <img src="./assets/icons/figma.svg" width="44" alt="Figma" title="Figma"><br><sub>React, Next.js, Tailwind CSS, HTML5, CSS3, Figma, shadcn/ui</sub> |
-| **Backend** | <img src="./assets/icons/nodejs.svg" width="44" alt="Node.js" title="Node.js"> <img src="./assets/icons/nestjs.svg" width="44" alt="NestJS" title="NestJS"> <img src="./assets/icons/express.svg" width="44" alt="Express" title="Express"> <img src="./assets/icons/laravel.svg" width="44" alt="Laravel" title="Laravel"> <img src="./assets/icons/livewire.svg" width="44" alt="Livewire" title="Livewire"><br><sub>Node.js, NestJS, Express, Laravel, Livewire, TypeORM, REST APIs</sub> |
-| **Mobile** | <img src="./assets/icons/flutter.svg" width="44" alt="Flutter" title="Flutter"><br><sub>Flutter</sub> |
-| **Data and AI** | <img src="./assets/icons/postgresql.svg" width="44" alt="PostgreSQL" title="PostgreSQL"> <img src="./assets/icons/mongodb.svg" width="44" alt="MongoDB" title="MongoDB"> <img src="./assets/icons/mysql.svg" width="44" alt="MySQL" title="MySQL"> <img src="./assets/icons/sqlite.svg" width="44" alt="SQLite" title="SQLite"><br><sub>PostgreSQL, MongoDB, MySQL, SQLite, pgvector, Gemini API</sub> |
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack/languages-dark.svg"><img src="./assets/stack/languages-light.svg" width="410" alt="Languages: TypeScript, JavaScript, Python, PHP, Dart, C++, Java"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack/frontend-dark.svg"><img src="./assets/stack/frontend-light.svg" width="410" alt="Frontend and design: React, Next.js, Tailwind CSS, HTML5, CSS3, Figma"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack/backend-dark.svg"><img src="./assets/stack/backend-light.svg" width="410" alt="Backend and mobile: Node.js, NestJS, Express, Laravel, Livewire, Flutter"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack/data-dark.svg"><img src="./assets/stack/data-light.svg" width="410" alt="Data and AI: PostgreSQL, MongoDB, MySQL, SQLite, pgvector, Gemini API"></picture>
+</p>
 
 ## GitHub trophies
 
