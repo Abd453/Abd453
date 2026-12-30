@@ -1,5 +1,13 @@
 {
-  "working": "Full Stack Developer at NM Group",
-  "building": "Service management system and technician app",
-  "exploring": ["AI engineering", "Software architecture"]
+  "lines": [
+    "Building a service management system at NM Group",
+    "Making a mobile app for technicians",
+    "Learning AI engineering and software architecture"
+  ],
+  "steps": [
+    ["Design", "Figma prototypes", "Figma"],
+    ["Build", "React, Next.js, Laravel", "React, Laravel"],
+    ["Connect", "APIs and databases", "APIs, data"],
+    ["Ship", "Web and mobile apps", "Web, mobile"]
+  ]
 }

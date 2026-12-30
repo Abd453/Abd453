@@ -1,4 +1,4 @@
-"""Draws the live cards on the profile README: Now, GitHub trophies and GitHub activity.
+"""Draws the live cards on the profile README: Now, trophies, streaks, commits and languages.
 
 Each card has a desktop and a phone layout. Edit .github/now.json to change the Now card.
 """
@@ -23,28 +23,15 @@ query($login: String!, $after: String) {
     followers { totalCount }
     issues { totalCount }
     pullRequests { totalCount }
-    contributionsCollection {
-      contributionYears
-      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
-    }
+    contributionsCollection { contributionYears }
     repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
       totalCount
       pageInfo { hasNextPage endCursor }
-      nodes { name pushedAt primaryLanguage { name color } stargazerCount languages(first: 20, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
+      nodes { stargazerCount languages(first: 20, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
     }
   }
 }"""
 
-
-YEAR_QUERY = """
-query($login: String!, $from: DateTime!, $to: DateTime!) {
-  user(login: $login) {
-    contributionsCollection(from: $from, to: $to) {
-      totalCommitContributions
-      totalPullRequestReviewContributions
-    }
-  }
-}"""
 
 # name, score needed for ranks C, B, A and S
 TROPHIES = {
@@ -65,6 +52,40 @@ MEDALS = {
 }
 
 
+def month_starts(today, count=12):
+    """First day of each of the last `count` months, oldest first."""
+    first = today.year * 12 + today.month - 1
+    return [dt.date((first - i) // 12, (first - i) % 12 + 1, 1) for i in reversed(range(count))]
+
+
+def fetch_history(years):
+    """Commits, reviews and daily contributions per year, plus commits per month."""
+    today = dt.date.today()
+    fields = "totalCommitContributions totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }"
+    parts = [
+        f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") {{ {fields} }}' for y in years
+    ]
+    months = month_starts(today)
+    for start in months:
+        end = (start + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
+        parts.append(
+            f'm{start:%Y%m}: contributionsCollection(from: "{start}T00:00:00Z", to: "{end}T23:59:59Z") {{ totalCommitContributions }}'
+        )
+    data = query("query($login: String!) { user(login: $login) { " + " ".join(parts) + " } }")
+    days = {
+        d["date"]: d["contributionCount"]
+        for y in years for w in data[f"y{y}"]["contributionCalendar"]["weeks"] for d in w["contributionDays"]
+        if d["date"] <= today.isoformat()
+    }
+    return {
+        "days": sorted(days.items()),
+        "total": sum(data[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years),
+        "years": [(y, data[f"y{y}"]["totalCommitContributions"]) for y in sorted(years)],
+        "months": [(m, data[f"m{m:%Y%m}"]["totalCommitContributions"]) for m in months],
+        "reviews": sum(data[f"y{y}"]["totalPullRequestReviewContributions"] for y in years),
+    }
+
+
 def query(text, **variables):
     body = json.dumps({"query": text, "variables": {"login": USER, **variables}}).encode()
     req = urllib.request.Request(
@@ -78,35 +99,28 @@ def query(text, **variables):
     return data["data"]["user"]
 
 
-def fetch_scores(user, langs):
-    commits = reviews = 0
-    for year in user["contributionsCollection"]["contributionYears"]:
-        part = query(YEAR_QUERY, **{"from": f"{year}-01-01T00:00:00Z", "to": f"{year}-12-31T23:59:59Z"})
-        commits += part["contributionsCollection"]["totalCommitContributions"]
-        reviews += part["contributionsCollection"]["totalPullRequestReviewContributions"]
+def fetch_scores(user, langs, history):
     created = dt.datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
     return {
-        "Commits": commits,
+        "Commits": sum(count for _, count in history["years"]),
         "Repositories": user["repositories"]["totalCount"],
         "Languages": len(langs),
         "Years on GitHub": (dt.datetime.now(dt.timezone.utc) - created).days // 365,
         "Stars": user["stars"],
         "Followers": user["followers"]["totalCount"],
         "Pull requests": user["pullRequests"]["totalCount"],
-        "Reviews": reviews,
+        "Reviews": history["reviews"],
         "Issues": user["issues"]["totalCount"],
     }
 
 
 def fetch():
-    after, langs, user, stars, repos = None, {}, None, 0, []
+    after, langs, user, stars = None, {}, None, 0
     while True:
         page = query(QUERY, after=after)
         user = user or page
         for repo in page["repositories"]["nodes"]:
             stars += repo["stargazerCount"]
-            if repo["pushedAt"] and repo["name"].lower() != USER.lower():
-                repos.append(repo)
             for edge in repo["languages"]["edges"]:
                 name = edge["node"]["name"]
                 size, color = langs.get(name, (0, edge["node"]["color"] or "#8899A6"))
@@ -114,17 +128,24 @@ def fetch():
         info = page["repositories"]["pageInfo"]
         if not info["hasNextPage"]:
             user["stars"] = stars
-            user["recent"] = sorted(repos, key=lambda repo: repo["pushedAt"], reverse=True)[:3]
             return user, langs
         after = info["endCursor"]
 
 
-def longest_streak(days):
-    best = run = 0
-    for day in days:
-        run = run + 1 if day["contributionCount"] else 0
-        best = max(best, run)
-    return best
+def streaks(days):
+    """Current and longest run of days with a contribution, as (length, first day, last day)."""
+    runs, run = [(0, None, None)], (0, None, None)
+    for day, count in days:
+        run = (run[0] + 1, run[1] or day, day) if count else (0, None, None)
+        runs.append(run)
+    # a day that is not over yet does not break the streak
+    current = runs[-1] if runs[-1][0] or len(runs) < 2 else runs[-2]
+    return current, max(runs, key=lambda item: item[0])
+
+
+def short_date(day, year=False):
+    day = dt.date.fromisoformat(day) if isinstance(day, str) else day
+    return f"{day:%b} {day.day}" + (f", {day.year}" if year else "")
 
 
 def text(x, y, size, color, value, weight=400, anchor="start"):
@@ -221,107 +242,174 @@ def language_bar(theme, top, total, x, y, w):
     return out + "</g>"
 
 
-def activity_card(theme, user, langs, small):
+def streak_card(theme, history, small):
     t = THEMES[theme]
-    cal = user["contributionsCollection"]["contributionCalendar"]
-    year = cal["totalContributions"]
-    streak = longest_streak([d for w in cal["weeks"] for d in w["contributionDays"]])
+    current, longest = streaks(history["days"])
+    first = next((day for day, count in history["days"] if count), None)
+    span = lambda run: f"{short_date(run[1])} – {short_date(run[2])}" if run[0] else "Starts with the next commit"
+    plural = lambda n: f"{n} day" if n == 1 else f"{n} days"
+    items = [
+        (f"{history['total']:,}", "Total contributions", "Contributions", f"Since {dt.date.fromisoformat(first):%b %Y}" if first else ""),
+        (plural(current[0]), "Current streak", "Streak now", span(current)),
+        (plural(longest[0]), "Longest streak", "Best streak", span(longest)),
+    ]
+    label = "; ".join(f"{name}: {value}, {note}" for value, name, _, note in items)
+    w, h = (320, 92) if small else (824, 128)
+    body = box(theme, 0, 0, w, h)
+    for i, (value, name, brief, note) in enumerate(items):
+        x = w * (2 * i + 1) / 6
+        if i:
+            body += f'<path d="M{w * i / 3:.1f} {h * 0.2:.0f}V{h * 0.8:.0f}" stroke="{t["line"]}"/>'
+        if small:
+            note = note if len(note) < 18 else "Start today"
+            body += text(x, 38, 20, t["accent"] if i == 1 else t["text"], value, 700, "middle")
+            body += text(x, 57, 12, t["text"], brief, 600, "middle") + text(x, 74, 11, t["muted"], note, 400, "middle")
+        else:
+            body += text(x, 56, 32, t["accent"] if i == 1 else t["text"], value, 700, "middle")
+            body += text(x, 81, 15, t["text"], name, 600, "middle") + text(x, 102, 13, t["muted"], note, 400, "middle")
+    return phone(h, label, body) if small else svg(w, h, label, body)
+
+
+def commits_card(theme, history, small):
+    """Commits per month, one bar each, with the value on top."""
+    t, months = THEMES[theme], history["months"]
+    total, peak = sum(count for _, count in months), max([count for _, count in months] + [1])
+    label = "Commits per month: " + ", ".join(f"{m:%b %Y} {count}" for m, count in months)
+    w, h, left, base, room, width = (320, 168, 16, 138, 78, 14) if small else (824, 220, 28, 180, 104, 24)
+    size = 11 if small else 13
+    body = box(theme, 0, 0, w, h) + text(left, 28 if small else 38, 14 if small else 17, t["accent"], "Commits per month", 600)
+    body += text(w - left, 28 if small else 38, 12 if small else 14, t["muted"], f"{total:,} in the past 12 months", 400, "end")
+    step = (w - 2 * left) / len(months)
+    body += f'<path d="M{left} {base + 0.5}H{w - left}" stroke="{t["line"]}"/>'
+    for i, (month, count) in enumerate(months):
+        x = left + step * (i + 0.5)
+        if count:
+            tall = max(4, room * count / peak)
+            r = min(4, tall / 2)
+            a, b = x - width / 2, x + width / 2
+            body += (
+                f'<path d="M{a:.1f} {base}V{base - tall + r:.1f}Q{a:.1f} {base - tall:.1f} {a + r:.1f} {base - tall:.1f}'
+                f'H{b - r:.1f}Q{b:.1f} {base - tall:.1f} {b:.1f} {base - tall + r:.1f}V{base}Z" fill="{t["accent"]}"/>'
+            )
+            body += text(x, base - tall - 6, size, t["text"], count, 600, "middle")
+        name = f"{month:%b}"[0] if small else f"{month:%b}"
+        body += text(x, base + (17 if small else 21), size, t["muted"], name, 400, "middle")
+    return phone(h, label, body) if small else svg(w, h, label, body)
+
+
+def activity_card(theme, history, langs, small):
+    """Commits by year beside the most used languages."""
+    t, years = THEMES[theme], history["years"][-5:]
+    commits, peak = sum(c for _, c in history["years"]), max([c for _, c in years] + [1])
     total = sum(size for size, _ in langs.values()) or 1
     top = sorted(langs.items(), key=lambda kv: -kv[1][0])[:6]
-    label = f"{year:,} contributions in the past year, longest streak {streak} days. Most used languages: "
+    label = f"{commits:,} commits in total. " + ", ".join(f"{y}: {c}" for y, c in years) + ". Most used languages: "
     label += ", ".join(f"{n} {100 * s / total:.0f}%" for n, (s, _) in top)
+
+    def year_rows(x, y, w, gap, size):
+        out = ""
+        for i, (year, count) in enumerate(reversed(years)):
+            row = y + i * gap
+            out += text(x, row, size, t["muted"], year)
+            full = w - 100
+            out += f'<rect x="{x + 48}" y="{row - 10}" width="{max(2, full * count / peak):.1f}" height="10" rx="4" fill="{t["accent"]}"/>' if count else ""
+            out += text(x + w, row, size, t["text"], f"{count:,}", 600, "end")
+        return out
+
     if small:
-        body = box(theme, 0, 0, 320, 160)
-        for x, value, name in ((16, f"{year:,}", "contributions, past year"), (184, f"{streak} days", "longest streak")):
-            body += text(x, 34, 20, t["text"], value, 700) + text(x, 51, 12, t["muted"], name)
-        body += language_bar(theme, top, total, 16, 68, 288)
+        split = 52 + len(years) * 21
+        h = split + 116
+        body = box(theme, 0, 0, 320, h) + text(16, 28, 14, t["accent"], "Commits by year", 600)
+        body += text(304, 28, 12, t["muted"], f"{commits:,} in total", 400, "end") + year_rows(16, 53, 288, 21, 12.5)
+        body += f'<path d="M16 {split - 8}H304" stroke="{t["line"]}"/>' + text(16, split + 16, 14, t["accent"], "Most used languages", 600)
+        body += language_bar(theme, top, total, 16, split + 28, 288)
         for i, (name, (size, color)) in enumerate(top):
-            x, y = 16 + (i % 2) * 148, 103 + (i // 2) * 20
-            body += f'<circle cx="{x + 5}" cy="{y - 4}" r="4.5" fill="{color}"/>'
-            body += text(x + 16, y, 12.5, t["text"], name, 600)
+            x, y = 16 + (i % 2) * 154, split + 60 + (i // 2) * 20
+            body += f'<circle cx="{x + 5}" cy="{y - 4}" r="4.5" fill="{color}"/>' + text(x + 16, y, 12.5, t["text"], name, 600)
             body += text(x + 134, y, 12.5, t["muted"], f"{100 * size / total:.0f}%", 400, "end")
-        return phone(160, label, body)
+        return phone(h, label, body)
     body = box(theme, 0, 0, 410, 178) + box(theme, 414, 0, 410, 178)
-    body += text(24, 36, 17, t["accent"], "Activity", 600) + text(438, 36, 17, t["accent"], "Most used languages", 600)
-    items = [
-        (f"{year:,}", "Contributions, past year"), (f"{streak} days", "Longest streak, past year"),
-        (user["repositories"]["totalCount"], "Public repositories"), (user["pullRequests"]["totalCount"], "Pull requests"),
-    ]
-    for i, (value, name) in enumerate(items):
-        x, y = 24 + (i % 2) * 190, 74 + (i // 2) * 58
-        body += text(x, y, 25, t["text"], value, 700) + text(x, y + 20, 14, t["muted"], name)
-    body += language_bar(theme, top, total, 438, 56, 362)
+    body += text(24, 36, 17, t["accent"], "Commits by year", 600) + text(386, 36, 14, t["muted"], f"{commits:,} in total", 400, "end")
+    body += year_rows(24, 68, 362, 24 if len(years) > 4 else 28, 14)
+    body += text(438, 36, 17, t["accent"], "Most used languages", 600) + language_bar(theme, top, total, 438, 56, 362)
     for i, (name, (size, color)) in enumerate(top):
         x, y = 438 + (i % 2) * 190, 98 + (i // 2) * 28
-        body += f'<circle cx="{x + 6}" cy="{y - 5}" r="5.5" fill="{color}"/>'
-        body += text(x + 20, y, 14, t["text"], name, 600)
+        body += f'<circle cx="{x + 6}" cy="{y - 5}" r="5.5" fill="{color}"/>' + text(x + 20, y, 14, t["text"], name, 600)
         body += text(x + 172, y, 14, t["muted"], f"{100 * size / total:.1f}%", 400, "end")
     return svg(824, 178, label, body)
 
 
-def now_card(theme, user, now, small):
+def now_card(theme, now, small):
+    """What I am doing now, typed out line by line, above the four steps of my work."""
     t = THEMES[theme]
     live = "#3FB950" if theme == "dark" else "#1A7F37"
-    today = dt.date.today()
-    updated = f"Updated {today:%b} {today.day}"
-    recent = []
-    for repo in user["recent"]:
-        name = repo["name"] if len(repo["name"]) <= 22 else repo["name"][:21] + "…"
-        lang = repo["primaryLanguage"] or {}
-        recent.append((name, lang.get("name") or "", lang.get("color") or t["muted"]))
-    label = f"Now: {now['working']}. Building: {now['building']}. Exploring: {', '.join(now['exploring'])}. "
-    label += "Recent public repos: " + ", ".join(n for n, _, _ in recent)
-    style = (
-        "<style>.p{animation:p 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}"
+    lines, steps = now["lines"], now["steps"][:4]
+    each = 5
+    cycle, share = each * len(lines), 100 / len(lines)
+    css = (
+        ".p{animation:p 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}"
         "@keyframes p{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}"
-        "@media (prefers-reduced-motion:reduce){.p{animation:none;opacity:0}}</style>"
+        f".l{{opacity:0;animation:l {cycle}s infinite}}"
+        f"@keyframes l{{0%{{opacity:0}}1%,{share - 2:.2f}%{{opacity:1}}{share:.2f}%,100%{{opacity:0}}}}"
+        ".n{animation:n 6s infinite;transform-origin:center;transform-box:fill-box}"
+        "@keyframes n{0%,12%{transform:scale(1.35)}22%,100%{transform:scale(1)}}"
+        "@media (prefers-reduced-motion:reduce){.p,.l,.n,.c{animation:none!important}.p,.c,.m{display:none}.l0{opacity:1}}"
     )
-
-    def dot(x, y):
-        return f'<circle class="p" cx="{x}" cy="{y}" r="5" fill="{live}"/><circle cx="{x}" cy="{y}" r="5" fill="{live}"/>'
-
-    def wrap(value, limit):
-        lines = [""]
-        for word in value.split():
-            if len(lines[-1]) + len(word) + 1 > limit and lines[-1]:
-                lines.append("")
-            lines[-1] = f"{lines[-1]} {word}".strip()
-        return lines
-
-    if small:
-        body = style + dot(22, 25) + text(36, 30, 15, t["text"], "Now", 700) + text(304, 30, 12, t["muted"], updated, 400, "end")
-        y = 56
-        for name, value in (("Working", now["working"]), ("Building", now["building"]), ("Exploring", ", ".join(now["exploring"]))):
-            body += text(16, y, 12.5, t["accent"], name, 600)
-            for line in wrap(value, 36):
-                body += text(84, y, 12.5, t["text"], line)
-                y += 17
-            y += 5
-        body += f'<path d="M16 {y - 6}H304" stroke="{t["line"]}"/>'
-        y += 14
-        body += text(16, y, 12.5, t["accent"], "Recent public repos", 600)
-        for name, lang, color in recent:
-            y += 20
-            body += f'<circle cx="21" cy="{y - 4}" r="4.5" fill="{color}"/>' + text(34, y, 12.5, t["text"], name)
-            body += text(304, y, 12, t["muted"], lang, 400, "end")
-        return phone(y + 16, label, box(theme, 0, 0, 320, y + 16) + body)
-
-    body = box(theme, 0, 0, 824, 158) + style + dot(28, 31) + text(44, 37, 18, t["text"], "Now", 700)
-    body += text(800, 37, 13, t["muted"], updated, 400, "end")
-    for x, name in ((24, "Working on"), (312, "Exploring"), (550, "Recent public repos")):
-        body += text(x, 70, 14, t["accent"], name, 600)
-    body += text(24, 94, 14.5, t["text"], now["working"], 600)
-    for i, line in enumerate(wrap(now["building"], 34)):
-        body += text(24, 116 + i * 19, 14, t["muted"], line)
-    for i, value in enumerate(now["exploring"][:3]):
-        body += text(312, 94 + i * 22, 14.5, t["text"], value)
-    for i, (name, lang, color) in enumerate(recent):
-        y = 94 + i * 22
-        body += f'<circle cx="555" cy="{y - 5}" r="5" fill="{color}"/>' + text(568, y, 14, t["text"], name)
-        body += text(800, y, 13, t["muted"], lang, 400, "end")
-    for x in (290, 528):
-        body += f'<path d="M{x} 58V138" stroke="{t["line"]}"/>'
-    return svg(824, 158, label, body)
+    body = ""
+    for i, line in enumerate(lines):
+        begin = f'style="animation-delay:{i * each}s"'
+        if small:
+            rows = [""]
+            for word in line.split():
+                if rows[-1] and len(rows[-1]) + len(word) + 1 > 33:
+                    rows.append("")
+                rows[-1] = f"{rows[-1]} {word}".strip()
+            inner = "".join(text(16, 62 + k * 21, 16.5, t["text"], row, 700) for k, row in enumerate(rows))
+            body += f'<g class="l l{i}" {begin}>{inner}</g>'
+        else:
+            wide = len(line) * 13
+            css += (
+                f".c{i}{{animation:c{i} {cycle}s linear infinite;animation-delay:{i * each}s}}"
+                f"@keyframes c{i}{{0%{{transform:translateX(0);opacity:1;animation-timing-function:steps({len(line)})}}"
+                f"{share * 0.4:.2f}%{{transform:translateX({wide}px);opacity:1}}{share * 0.41:.2f}%,100%{{transform:translateX({wide}px);opacity:0}}}}"
+            )
+            body += (
+                f'<g class="l l{i}" {begin}>{text(28, 78, 23, t["text"], line, 700)}<g class="c c{i}">'
+                f'<rect x="27" y="54" width="770" height="34" fill="{t["bg"]}"/><rect x="28" y="58" width="3" height="25" fill="{t["accent"]}"/></g></g>'
+            )
+    # the same branch line as the banner: one idea travelling from design to launch
+    xs, (low, high), h = ([42, 121, 199, 278], (136, 114), 184) if small else ([110, 312, 512, 714], (154, 124), 218)
+    ys = [low, high, high, low]
+    bend = (xs[1] - xs[0]) / 2
+    path = (
+        f"M{xs[0]} {low}C{xs[0] + bend} {low} {xs[1] - bend} {high} {xs[1]} {high}H{xs[2]}"
+        f"C{xs[2] + bend} {high} {xs[3] - bend} {low} {xs[3]} {low}"
+    )
+    k = 0.75 if small else 1
+    body += f'<path d="{path}" fill="none" stroke="{t["line"]}" stroke-width="{3 * k}"/>'
+    for i, (name, detail, brief) in enumerate(steps):
+        x, y = xs[i], ys[i]
+        body += (
+            f'<circle class="n" style="animation-delay:{i * 1.6:.1f}s" cx="{x}" cy="{y}" r="{8 * k}" '
+            f'fill="{t["bg"]}" stroke="{t["accent"]}" stroke-width="{3 * k}"/>'
+        )
+        if small:
+            body += text(x, 157, 13, t["text"], name, 700, "middle") + text(x, 172, 11, t["muted"], brief, 400, "middle")
+        else:
+            body += text(x, 183, 16, t["text"], name, 700, "middle") + text(x, 202, 13.5, t["muted"], detail, 400, "middle")
+    body += (
+        f'<circle class="m" r="{6 * k}" fill="{t["accent"]}"><animateMotion dur="6s" repeatCount="indefinite" '
+        f'keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path="{path}"/></circle>'
+    )
+    dx, dy = (22, 27) if small else (34, 31)
+    head = (
+        f'<circle class="p" cx="{dx}" cy="{dy}" r="5" fill="{live}"/><circle cx="{dx}" cy="{dy}" r="5" fill="{live}"/>'
+        + text(dx + 14, dy + 5, 13 if small else 15, t["accent"], "What I'm doing now", 600)
+    )
+    label = "What I'm doing now: " + ". ".join(lines) + ". How I work: " + ", ".join(f"{n} ({d})" for n, d, _ in steps)
+    w = 320 if small else 824
+    body = f"<style>{css}</style>" + box(theme, 0, 0, w, h) + body + head
+    return phone(h, label, body) if small else svg(w, h, label, body)
 
 
 def main():
@@ -329,14 +417,20 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     now = json.loads(Path(__file__).resolve().parents[1].joinpath("now.json").read_text())
     user, langs = fetch()
-    scores = fetch_scores(user, langs)
+    history = fetch_history(user["contributionsCollection"]["contributionYears"])
+    scores = fetch_scores(user, langs, history)
     trophies = pick_trophies(scores)
-    print(scores, [repo["name"] for repo in user["recent"]])
+    print(scores, streaks(history["days"]), history["years"], [c for _, c in history["months"]])
     for theme in THEMES:
         for size, small in (("desktop", False), ("phone", True)):
-            (out / f"now-{size}-{theme}.svg").write_text(now_card(theme, user, now, small))
-            (out / f"trophies-{size}-{theme}.svg").write_text(trophies_card(theme, trophies, small))
-            (out / f"activity-{size}-{theme}.svg").write_text(activity_card(theme, user, langs, small))
+            for name, art in (
+                ("now", now_card(theme, now, small)),
+                ("trophies", trophies_card(theme, trophies, small)),
+                ("streak", streak_card(theme, history, small)),
+                ("commits", commits_card(theme, history, small)),
+                ("activity", activity_card(theme, history, langs, small)),
+            ):
+                (out / f"{name}-{size}-{theme}.svg").write_text(art)
 
 
 if __name__ == "__main__":
