@@ -59,18 +59,12 @@ def month_starts(today, count=12):
 
 
 def fetch_history(years):
-    """Commits, reviews and daily contributions per year, plus commits per month."""
+    """Commits, reviews and daily contributions, across every year on GitHub."""
     today = dt.date.today()
     fields = "totalCommitContributions totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }"
     parts = [
         f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") {{ {fields} }}' for y in years
     ]
-    months = month_starts(today)
-    for start in months:
-        end = (start + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
-        parts.append(
-            f'm{start:%Y%m}: contributionsCollection(from: "{start}T00:00:00Z", to: "{end}T23:59:59Z") {{ totalCommitContributions }}'
-        )
     data = query("query($login: String!) { user(login: $login) { " + " ".join(parts) + " } }")
     days = {
         d["date"]: d["contributionCount"]
@@ -81,7 +75,9 @@ def fetch_history(years):
         "days": sorted(days.items()),
         "total": sum(data[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years),
         "years": [(y, data[f"y{y}"]["totalCommitContributions"]) for y in sorted(years)],
-        "months": [(m, data[f"m{m:%Y%m}"]["totalCommitContributions"]) for m in months],
+        "months": [
+            (m, sum(count for day, count in days.items() if day[:7] == f"{m:%Y-%m}")) for m in month_starts(today)
+        ],
         "reviews": sum(data[f"y{y}"]["totalPullRequestReviewContributions"] for y in years),
     }
 
@@ -246,7 +242,8 @@ def streak_card(theme, history, small):
     t = THEMES[theme]
     current, longest = streaks(history["days"])
     first = next((day for day, count in history["days"] if count), None)
-    span = lambda run: f"{short_date(run[1])} – {short_date(run[2])}" if run[0] else "Starts with the next commit"
+    past = lambda run: run[2][:4] != str(dt.date.today().year)
+    span = lambda run: f"{short_date(run[1])} – {short_date(run[2], past(run))}" if run[0] else "Starts with the next commit"
     plural = lambda n: f"{n} day" if n == 1 else f"{n} days"
     items = [
         (f"{history['total']:,}", "Total contributions", "Contributions", f"Since {dt.date.fromisoformat(first):%b %Y}" if first else ""),
@@ -261,7 +258,7 @@ def streak_card(theme, history, small):
         if i:
             body += f'<path d="M{w * i / 3:.1f} {h * 0.2:.0f}V{h * 0.8:.0f}" stroke="{t["line"]}"/>'
         if small:
-            note = note if len(note) < 18 else "Start today"
+            note = "Start today" if note.startswith("Starts") else note.split(",")[0]
             body += text(x, 38, 20, t["accent"] if i == 1 else t["text"], value, 700, "middle")
             body += text(x, 57, 12, t["text"], brief, 600, "middle") + text(x, 74, 11, t["muted"], note, 400, "middle")
         else:
@@ -270,15 +267,15 @@ def streak_card(theme, history, small):
     return phone(h, label, body) if small else svg(w, h, label, body)
 
 
-def commits_card(theme, history, small):
-    """Commits per month, one bar each, with the value on top."""
+def months_card(theme, history, small):
+    """Contributions per month, one bar each, with the value on top."""
     t, months = THEMES[theme], history["months"]
     total, peak = sum(count for _, count in months), max([count for _, count in months] + [1])
-    label = "Commits per month: " + ", ".join(f"{m:%b %Y} {count}" for m, count in months)
+    label = "Contributions per month: " + ", ".join(f"{m:%b %Y} {count}" for m, count in months)
     w, h, left, base, room, width = (320, 168, 16, 138, 78, 14) if small else (824, 220, 28, 180, 104, 24)
     size = 11 if small else 13
-    body = box(theme, 0, 0, w, h) + text(left, 28 if small else 38, 14 if small else 17, t["accent"], "Commits per month", 600)
-    body += text(w - left, 28 if small else 38, 12 if small else 14, t["muted"], f"{total:,} in the past 12 months", 400, "end")
+    body = box(theme, 0, 0, w, h) + text(left, 28 if small else 38, 14 if small else 17, t["accent"], "Contributions per month", 600)
+    body += text(w - left, 28 if small else 38, 12 if small else 14, t["muted"], f"{total:,} in 12 months", 400, "end")
     step = (w - 2 * left) / len(months)
     body += f'<path d="M{left} {base + 0.5}H{w - left}" stroke="{t["line"]}"/>'
     for i, (month, count) in enumerate(months):
@@ -427,7 +424,7 @@ def main():
                 ("now", now_card(theme, now, small)),
                 ("trophies", trophies_card(theme, trophies, small)),
                 ("streak", streak_card(theme, history, small)),
-                ("commits", commits_card(theme, history, small)),
+                ("months", months_card(theme, history, small)),
                 ("activity", activity_card(theme, history, langs, small)),
             ):
                 (out / f"{name}-{size}-{theme}.svg").write_text(art)
