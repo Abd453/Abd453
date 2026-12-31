@@ -13,6 +13,11 @@ from zoneinfo import ZoneInfo
 
 USER = "Abd453"
 ZONE = ZoneInfo("Africa/Addis_Ababa")
+# An optional STATS_TOKEN secret lets GitHub count commits in private repos exactly.
+# Without it, the cards count contributions, which already include private work.
+TOKEN = os.environ.get("STATS_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
+EXACT = bool(os.environ.get("STATS_TOKEN"))
+UNIT = "Commits" if EXACT else "Contributions"
 THEMES = {
     "dark": dict(bg="#0B1622", line="#1E3347", accent="#4DB0F0", text="#F2F7FB", muted="#9DB2C4"),
     "light": dict(bg="#F5F9FC", line="#D3E0EA", accent="#0E75B6", text="#0F2233", muted="#4C6275"),
@@ -38,6 +43,7 @@ query($login: String!, $after: String) {
 # name, score needed for ranks C, B, A and S
 TROPHIES = {
     "Commits": (1, 100, 250, 1000),
+    "Contributions": (1, 250, 1000, 2500),
     "Repositories": (1, 10, 20, 50),
     "Languages": (1, 4, 7, 10),
     "Years on GitHub": (1, 2, 3, 6),
@@ -64,12 +70,16 @@ def month_starts(today, count=12):
     return [dt.date((first - i) // 12, (first - i) % 12 + 1, 1) for i in reversed(range(count))]
 
 
+def count_of(year):
+    return year["totalCommitContributions"] if EXACT else year["contributionCalendar"]["totalContributions"]
+
+
 def fetch_history(years):
     """Commits, reviews and daily contributions, across every year on GitHub."""
     today = local_now().date()
     # include this year even before its first contribution, so an old streak cannot linger
     years = sorted({*years, today.year})
-    fields = "totalCommitContributions totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }"
+    fields = "totalCommitContributions restrictedContributionsCount totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }"
     parts = [
         f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") {{ {fields} }}' for y in years
     ]
@@ -83,12 +93,12 @@ def fetch_history(years):
         "days": sorted(days.items()),
         "total": sum(data[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years),
         "years": [
-            (y, data[f"y{y}"]["totalCommitContributions"])
-            for y in years if y != today.year or data[f"y{y}"]["totalCommitContributions"]
+            (y, count_of(data[f"y{y}"])) for y in years if y != today.year or count_of(data[f"y{y}"])
         ],
         "months": [
             (m, sum(count for day, count in days.items() if day[:7] == f"{m:%Y-%m}")) for m in month_starts(today)
         ],
+        "private": sum(data[f"y{y}"]["restrictedContributionsCount"] for y in years),
         "reviews": sum(data[f"y{y}"]["totalPullRequestReviewContributions"] for y in years),
     }
 
@@ -97,7 +107,7 @@ def query(text, **variables):
     body = json.dumps({"query": text, "variables": {"login": USER, **variables}}).encode()
     req = urllib.request.Request(
         "https://api.github.com/graphql", body,
-        {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json"},
+        {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=30) as res:
         data = json.load(res)
@@ -109,7 +119,7 @@ def query(text, **variables):
 def fetch_scores(user, langs, history):
     created = dt.datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
     return {
-        "Commits": sum(count for _, count in history["years"]),
+        UNIT: sum(count for _, count in history["years"]),
         "Repositories": user["repositories"]["totalCount"],
         "Languages": len(langs),
         "Years on GitHub": (dt.datetime.now(dt.timezone.utc) - created).days // 365,
@@ -210,7 +220,7 @@ def bar(x, y, w, progress, color, track):
     )
 
 
-SHORT = {"Repositories": "Repos", "Years on GitHub": "Years", "Pull requests": "PRs"}
+SHORT = {"Contributions": "Contribs", "Repositories": "Repos", "Years on GitHub": "Years", "Pull requests": "PRs"}
 
 
 def trophies_card(theme, trophies, small):
@@ -309,12 +319,12 @@ def months_card(theme, history, small):
 
 
 def activity_card(theme, history, langs, small):
-    """Commits by year beside the most used languages."""
+    """Commits or contributions by year beside the most used languages."""
     t, years = THEMES[theme], history["years"][-5:]
     commits, peak = sum(c for _, c in history["years"]), max([c for _, c in years] + [1])
     total = sum(size for size, _ in langs.values()) or 1
     top = sorted(langs.items(), key=lambda kv: -kv[1][0])[:6]
-    label = f"{commits:,} commits in total. " + ", ".join(f"{y}: {c}" for y, c in years) + ". Most used languages: "
+    label = f"{commits:,} {UNIT.lower()} in total, {history['private']:,} in private repos. " + ", ".join(f"{y}: {c}" for y, c in years) + ". Most used languages: "
     label += ", ".join(f"{n} {100 * s / total:.0f}%" for n, (s, _) in top)
 
     def year_rows(x, y, w, gap, size):
@@ -330,7 +340,7 @@ def activity_card(theme, history, langs, small):
     if small:
         split = 52 + len(years) * 21
         h = split + 116
-        body = box(theme, 0, 0, 320, h) + text(16, 28, 14, t["accent"], "Commits by year", 600)
+        body = box(theme, 0, 0, 320, h) + text(16, 28, 14, t["accent"], f"{UNIT} by year", 600)
         body += text(304, 28, 12, t["muted"], f"{commits:,} in total", 400, "end") + year_rows(16, 53, 288, 21, 12.5)
         body += f'<path d="M16 {split - 8}H304" stroke="{t["line"]}"/>' + text(16, split + 16, 14, t["accent"], "Most used languages", 600)
         body += language_bar(theme, top, total, 16, split + 28, 288)
@@ -340,7 +350,7 @@ def activity_card(theme, history, langs, small):
             body += text(x + 134, y, 12.5, t["muted"], f"{100 * size / total:.0f}%", 400, "end")
         return phone(h, label, body)
     body = box(theme, 0, 0, 410, 178) + box(theme, 414, 0, 410, 178)
-    body += text(24, 36, 17, t["accent"], "Commits by year", 600) + text(386, 36, 14, t["muted"], f"{commits:,} in total", 400, "end")
+    body += text(24, 36, 17, t["accent"], f"{UNIT} by year", 600) + text(386, 36, 14, t["muted"], f"{commits:,} in total", 400, "end")
     body += year_rows(24, 68, 362, 24 if len(years) > 4 else 28, 14)
     body += text(438, 36, 17, t["accent"], "Most used languages", 600) + language_bar(theme, top, total, 438, 56, 362)
     for i, (name, (size, color)) in enumerate(top):

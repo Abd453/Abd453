@@ -2,8 +2,8 @@ name: Update profile cards
 
 on:
   schedule:
-    # every 2 hours, because GitHub can delay or skip a scheduled run
-    - cron: "23 */2 * * *"
+    # every 5 minutes, the shortest interval GitHub allows; runs can be late or skipped
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,6 +15,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: cards
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -23,6 +26,7 @@ jobs:
       - name: Draw the cards
         run: python3 .github/scripts/cards.py out
         env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Publish to the cards branch
         run: |
