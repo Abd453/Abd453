@@ -48,21 +48,21 @@ I'm a full stack developer with a frontend and UI/UX focus. I design interfaces 
 ## GitHub trophies
 
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-light.svg" alt="GitHub trophies, updated daily" title="Updated daily from my GitHub activity"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/trophies-desktop-light.svg" alt="GitHub trophies, updated every 2 hours" title="Updated every 2 hours from my GitHub activity"></picture>
 </p>
 
 ## Commits and streaks
 
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-light.svg" alt="Total contributions, current streak and longest streak, updated daily" title="Updated daily from my GitHub activity"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/streak-desktop-light.svg" alt="Total contributions, current streak and longest streak, updated every 2 hours" title="Updated every 2 hours from my GitHub activity"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-light.svg" alt="Contributions per month over the past 12 months, updated daily"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/months-desktop-light.svg" alt="Contributions per month over the past 12 months, updated every 2 hours"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-light.svg" alt="Commits by year and most used languages, updated daily"></picture>
+  <picture><source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-dark.svg"><source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-dark.svg"><img src="https://raw.githubusercontent.com/Abd453/Abd453/cards/activity-desktop-light.svg" alt="Commits by year and most used languages, updated every 2 hours"></picture>
 </p>
 
 ## Get in touch

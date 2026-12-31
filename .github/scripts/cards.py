@@ -9,8 +9,10 @@ import sys
 import urllib.request
 from html import escape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 USER = "Abd453"
+ZONE = ZoneInfo("Africa/Addis_Ababa")
 THEMES = {
     "dark": dict(bg="#0B1622", line="#1E3347", accent="#4DB0F0", text="#F2F7FB", muted="#9DB2C4"),
     "light": dict(bg="#F5F9FC", line="#D3E0EA", accent="#0E75B6", text="#0F2233", muted="#4C6275"),
@@ -52,6 +54,10 @@ MEDALS = {
 }
 
 
+def local_now():
+    return dt.datetime.now(ZONE)
+
+
 def month_starts(today, count=12):
     """First day of each of the last `count` months, oldest first."""
     first = today.year * 12 + today.month - 1
@@ -60,7 +66,9 @@ def month_starts(today, count=12):
 
 def fetch_history(years):
     """Commits, reviews and daily contributions, across every year on GitHub."""
-    today = dt.date.today()
+    today = local_now().date()
+    # include this year even before its first contribution, so an old streak cannot linger
+    years = sorted({*years, today.year})
     fields = "totalCommitContributions totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }"
     parts = [
         f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") {{ {fields} }}' for y in years
@@ -74,7 +82,10 @@ def fetch_history(years):
     return {
         "days": sorted(days.items()),
         "total": sum(data[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years),
-        "years": [(y, data[f"y{y}"]["totalCommitContributions"]) for y in sorted(years)],
+        "years": [
+            (y, data[f"y{y}"]["totalCommitContributions"])
+            for y in years if y != today.year or data[f"y{y}"]["totalCommitContributions"]
+        ],
         "months": [
             (m, sum(count for day, count in days.items() if day[:7] == f"{m:%Y-%m}")) for m in month_starts(today)
         ],
@@ -242,7 +253,7 @@ def streak_card(theme, history, small):
     t = THEMES[theme]
     current, longest = streaks(history["days"])
     first = next((day for day, count in history["days"] if count), None)
-    past = lambda run: run[2][:4] != str(dt.date.today().year)
+    past = lambda run: run[2][:4] != str(local_now().date().year)
     span = lambda run: f"{short_date(run[1])} – {short_date(run[2], past(run))}" if run[0] else "Starts with the next commit"
     plural = lambda n: f"{n} day" if n == 1 else f"{n} days"
     items = [
@@ -250,13 +261,15 @@ def streak_card(theme, history, small):
         (plural(current[0]), "Current streak", "Streak now", span(current)),
         (plural(longest[0]), "Longest streak", "Best streak", span(longest)),
     ]
+    now = local_now()
+    updated = f"Updated {short_date(now.date())}, {now:%I:%M %p}".replace(", 0", ", ") + ("" if small else " Addis Ababa time")
     label = "; ".join(f"{name}: {value}, {note}" for value, name, _, note in items)
-    w, h = (320, 92) if small else (824, 128)
+    w, h = (320, 112) if small else (824, 156)
     body = box(theme, 0, 0, w, h)
     for i, (value, name, brief, note) in enumerate(items):
         x = w * (2 * i + 1) / 6
         if i:
-            body += f'<path d="M{w * i / 3:.1f} {h * 0.2:.0f}V{h * 0.8:.0f}" stroke="{t["line"]}"/>'
+            body += f'<path d="M{w * i / 3:.1f} {18 if small else 26}V{74 if small else 104}" stroke="{t["line"]}"/>'
         if small:
             note = "Start today" if note.startswith("Starts") else note.split(",")[0]
             body += text(x, 38, 20, t["accent"] if i == 1 else t["text"], value, 700, "middle")
@@ -264,6 +277,7 @@ def streak_card(theme, history, small):
         else:
             body += text(x, 56, 32, t["accent"] if i == 1 else t["text"], value, 700, "middle")
             body += text(x, 81, 15, t["text"], name, 600, "middle") + text(x, 102, 13, t["muted"], note, 400, "middle")
+    body += text(w / 2, h - (13 if small else 18), 11 if small else 12.5, t["muted"], updated, 400, "middle")
     return phone(h, label, body) if small else svg(w, h, label, body)
 
 
