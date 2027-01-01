@@ -84,13 +84,16 @@ def fetch_history(years):
         f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") {{ {fields} }}' for y in years
     ]
     data = query("query($login: String!) { user(login: $login) { " + " ".join(parts) + " } }")
-    days = {
-        d["date"]: d["contributionCount"]
-        for y in years for w in data[f"y{y}"]["contributionCalendar"]["weeks"] for d in w["contributionDays"]
-        if d["date"] <= today.isoformat()
-    }
+    days = {}
+    for y in years:
+        for week in data[f"y{y}"]["contributionCalendar"]["weeks"]:
+            for d in week["contributionDays"]:
+                # only this year's own days: a week can cross New Year
+                if d["date"][:4] == str(y) and d["date"] <= today.isoformat():
+                    days[d["date"]] = d["contributionCount"]
     return {
         "days": sorted(days.items()),
+        "today": days.get(today.isoformat(), 0),
         "total": sum(data[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years),
         "years": [
             (y, count_of(data[f"y{y}"])) for y in years if y != today.year or count_of(data[f"y{y}"])
@@ -272,7 +275,7 @@ def streak_card(theme, history, small):
         (plural(longest[0]), "Longest streak", "Best streak", span(longest)),
     ]
     now = local_now()
-    updated = f"Updated {short_date(now.date())}, {now:%I:%M %p}".replace(", 0", ", ") + ("" if small else " Addis Ababa time")
+    updated = f"{history['today']} today  ·  Updated {short_date(now.date())}, {now:%I:%M %p}".replace(", 0", ", ") + ("" if small else " Addis Ababa time")
     label = "; ".join(f"{name}: {value}, {note}" for value, name, _, note in items)
     w, h = (320, 112) if small else (824, 156)
     body = box(theme, 0, 0, w, h)
@@ -434,12 +437,24 @@ def now_card(theme, now, small):
     return phone(h, label, body) if small else svg(w, h, label, body)
 
 
+def check(history):
+    """Stop before publishing if the numbers on the cards disagree with each other."""
+    counted = sum(count for _, count in history["days"])
+    assert counted == history["total"], f"daily sum {counted} is not the total {history['total']}"
+    dates = [dt.date.fromisoformat(day) for day, _ in history["days"]]
+    assert all((b - a).days == 1 for a, b in zip(dates, dates[1:]) if a.year == b.year), "a day is missing"
+    current, longest = streaks(history["days"])
+    assert current[0] <= longest[0], "current streak is longer than the longest streak"
+    assert (local_now().date() - dates[-1]).days <= 1, f"calendar stops at {dates[-1]}"
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     now = json.loads(Path(__file__).resolve().parents[1].joinpath("now.json").read_text())
     user, langs = fetch()
     history = fetch_history(user["contributionsCollection"]["contributionYears"])
+    check(history)
     scores = fetch_scores(user, langs, history)
     trophies = pick_trophies(scores)
     print(scores, streaks(history["days"]), history["years"], [c for _, c in history["months"]])

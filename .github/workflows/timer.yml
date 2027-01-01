@@ -1,0 +1,38 @@
+name: Keep cards fresh
+
+# GitHub's schedule can be hours late, so this timer restarts itself instead.
+# The card-timer environment holds each run for its wait time without using a machine,
+# then this refreshes the cards and starts the next wait.
+# To stop it: Actions > Keep cards fresh > Disable workflow.
+on:
+  workflow_dispatch:
+  schedule:
+    # only restarts the timer if it ever stops
+    - cron: "41 * * * *"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: card-timer
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: card-timer
+      deployment: false
+    steps:
+      - name: Refresh the cards and wait again
+        run: |
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          waited=$(( $(date +%s) - $(date -d "$created" +%s) ))
+          gh workflow run cards.yml --ref main
+          if [ "$waited" -lt 240 ]; then
+            echo "::warning::No wait time is set on the card-timer environment, so the timer stops here."
+            exit 0
+          fi
+          gh workflow run timer.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

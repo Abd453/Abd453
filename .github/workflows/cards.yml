@@ -2,13 +2,13 @@ name: Update profile cards
 
 on:
   schedule:
-    # every 5 minutes, the shortest interval GitHub allows; runs can be late or skipped
-    - cron: "*/5 * * * *"
+    # backup only; timer.yml does the regular updates
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - .github/scripts/cards.py
+      - .github/scripts/**
       - .github/now.json
       - .github/workflows/cards.yml
 
@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Test the cards
+        run: python3 .github/scripts/test_cards.py
       - name: Draw the cards
         run: python3 .github/scripts/cards.py out
         env:
